@@ -22,6 +22,13 @@ blueprint:
     Release notes: Improved button handling by evaluating event_type directly from the triggering state change instead of the current entity state.\n\n
     Version 1.3\n
     Release notes: Fixed long-press state handling by resetting the long_press_active helper when a button is released.\n\n
+    Version 2.0\n
+    Release notes:\n
+    - Added three configurable long-press repeat modes for each button: Fixed Count, Until Release, and Until Release (Limited).\n
+    - Added a configurable safety timeout for release-based repeat modes.\n
+    - Improved long-press state management to prevent stale helper states from blocking subsequent button actions.\n
+    - Added automatic long-press helper reset on Home Assistant startup.\n
+\n\n
     Source: https://github.com/mythico007/insta-matter-push-button-module/blob/main/insta-matter-push-button-module.yaml"
   domain: automation
   author: mythico
@@ -30,75 +37,101 @@ blueprint:
   input:
     button_1:
       name: BUTTON 1
-      description: This is the upper left button
+      description: Upper left button
       selector:
         entity:
           filter:
-          - integration: matter
-            domain: 
-            - event
-            device_class:
-            - button
+            - integration: matter
+              domain:
+                - event
+              device_class:
+                - button
           multiple: false
+
     button_2:
       name: BUTTON 2
-      description: This is the lower left button
+      description: Lower left button
       selector:
         entity:
           filter:
-          - integration: matter
-            domain: 
-            - event
-            device_class:
-            - button
+            - integration: matter
+              domain:
+                - event
+              device_class:
+                - button
           multiple: false
+
     button_3:
       name: BUTTON 3
-      description: This is the upper right button
+      description: Upper right button
       selector:
         entity:
           filter:
-          - integration: matter
-            domain: 
-            - event
-            device_class:
-            - button
+            - integration: matter
+              domain:
+                - event
+              device_class:
+                - button
           multiple: false
+
     button_4:
       name: BUTTON 4
-      description: This is the lower right button
+      description: Lower right button
       selector:
         entity:
           filter:
-          - integration: matter
-            domain: 
-            - event
-            device_class:
-            - button
+            - integration: matter
+              domain:
+                - event
+              device_class:
+                - button
           multiple: false
+
     long_press_active:
       name: Long Press Helper
-      description: This is the helper [input_boolean] for the long press action
+      description: >
+        Helper used to track an active long press.
+        Automatically reset on new button events and
+        Home Assistant startup.
       selector:
         entity:
           domain: input_boolean
           multiple: false
+
     ignored_from_states:
       name: Ignored previous states
-      description: Trigger ignores state changes from these states.
+      description: >
+        Ignore state changes originating from these states.
       default:
         - unavailable
         - unknown
       selector:
         object: {}
+
     ignored_to_states:
       name: Ignored subsequent states
-      description: Trigger ignores state changes to these states.
+      description: >
+        Ignore state changes transitioning to these states.
       default:
         - unavailable
         - unknown
       selector:
         object: {}
+
+    long_press_safety_timeout:
+      name: Long Press Safety Timeout
+      description: >
+        Maximum duration in seconds for Until Release modes.
+        Prevents endless repetitions if a release event is lost.
+      default: 60
+      selector:
+        number:
+          min: 5
+          max: 300
+          step: 5
+          unit_of_measurement: seconds
+          mode: box
+
     button1_section:
       name: BUTTON 1
       icon: mdi:numeric-1-box-outline
@@ -106,48 +139,61 @@ blueprint:
       input:
         input_button1_multi_press_1:
           name: Button 1 - SINGLE click
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button1_multi_press_2:
           name: Button 1 - DOUBLE click
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button1_multi_press_3:
           name: Button 1 - TRIPLE click
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button1_long_press_initial:
           name: Button 1 - HOLD click first action
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button1_long_press:
           name: Button 1 - HOLD click repeat actions
-          description: ''
           default: []
           selector:
             action: {}
+
+        repeat_mode_button_1:
+          name: Button 1 - Long Press Repeat Mode
+          default: fixed
+          selector:
+            select:
+              options:
+                - label: Fixed Count
+                  value: fixed
+                - label: Until Release
+                  value: until_release
+                - label: Until Release (Limited)
+                  value: until_release_limited
+
         hold_delay_button_1:
-          name: Button 1 - HOLD click last actions
-          description: Button hold action delay between repeats.
+          name: Button 1 - HOLD click repeat delay
+          description: Delay between repetitions.
           default: 500
           selector:
             number:
-              min: 100.0
-              max: 1000.0
+              min: 100
+              max: 1000
               unit_of_measurement: milliseconds
               mode: box
-              step: 10.0
+              step: 10
+
         max_count_button_1:
           name: Max. repeat count BUTTON 1
-          description: Maximum count of repeats.
           default: 20
           selector:
             number:
@@ -155,12 +201,13 @@ blueprint:
               max: 100
               mode: box
               step: 1
+
         input_button1_long_release:
-          name: Button 1 - action to be fired after long press release cycle
-          description: ''
+          name: Button 1 - Action after long press release
           default: []
           selector:
             action: {}
+
     button2_section:
       name: BUTTON 2
       icon: mdi:numeric-2-box-outline
@@ -168,48 +215,60 @@ blueprint:
       input:
         input_button2_multi_press_1:
           name: Button 2 - SINGLE click
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button2_multi_press_2:
           name: Button 2 - DOUBLE click
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button2_multi_press_3:
           name: Button 2 - TRIPLE click
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button2_long_press_initial:
           name: Button 2 - HOLD click first action
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button2_long_press:
           name: Button 2 - HOLD click repeat actions
-          description: ''
           default: []
           selector:
             action: {}
+
+        repeat_mode_button_2:
+          name: Button 2 - Long Press Repeat Mode
+          default: fixed
+          selector:
+            select:
+              options:
+                - label: Fixed Count
+                  value: fixed
+                - label: Until Release
+                  value: until_release
+                - label: Until Release (Limited)
+                  value: until_release_limited
+
         hold_delay_button_2:
-          name: Button 2 - HOLD click last actions
-          description: Button hold action delay between repeats.
+          name: Button 2 - HOLD click repeat delay
           default: 500
           selector:
             number:
-              min: 100.0
-              max: 1000.0
+              min: 100
+              max: 1000
               unit_of_measurement: milliseconds
               mode: box
-              step: 10.0
+              step: 10
+
         max_count_button_2:
           name: Max. repeat count BUTTON 2
-          description: Maximum count of repeats.
           default: 20
           selector:
             number:
@@ -217,12 +276,13 @@ blueprint:
               max: 100
               mode: box
               step: 1
+
         input_button2_long_release:
-          name: Button 2 - action to be fired after long press release cycle
-          description: ''
+          name: Button 2 - Action after long press release
           default: []
           selector:
             action: {}
+
     button3_section:
       name: BUTTON 3
       icon: mdi:numeric-3-box-outline
@@ -230,48 +290,60 @@ blueprint:
       input:
         input_button3_multi_press_1:
           name: Button 3 - SINGLE click
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button3_multi_press_2:
           name: Button 3 - DOUBLE click
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button3_multi_press_3:
           name: Button 3 - TRIPLE click
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button3_long_press_initial:
           name: Button 3 - HOLD click first action
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button3_long_press:
           name: Button 3 - HOLD click repeat actions
-          description: ''
           default: []
           selector:
             action: {}
+
+        repeat_mode_button_3:
+          name: Button 3 - Long Press Repeat Mode
+          default: fixed
+          selector:
+            select:
+              options:
+                - label: Fixed Count
+                  value: fixed
+                - label: Until Release
+                  value: until_release
+                - label: Until Release (Limited)
+                  value: until_release_limited
+
         hold_delay_button_3:
-          name: Button 3 - HOLD click last actions
-          description: Button hold action delay between repeats.
+          name: Button 3 - HOLD click repeat delay
           default: 500
           selector:
             number:
-              min: 100.0
-              max: 1000.0
+              min: 100
+              max: 1000
               unit_of_measurement: milliseconds
               mode: box
-              step: 10.0
+              step: 10
+
         max_count_button_3:
           name: Max. repeat count BUTTON 3
-          description: Maximum count of repeats.
           default: 20
           selector:
             number:
@@ -279,12 +351,13 @@ blueprint:
               max: 100
               mode: box
               step: 1
+
         input_button3_long_release:
-          name: Button 3 - action to be fired after long press release cycle
-          description: ''
+          name: Button 3 - Action after long press release
           default: []
           selector:
             action: {}
+
     button4_section:
       name: BUTTON 4
       icon: mdi:numeric-4-box-outline
@@ -292,48 +365,60 @@ blueprint:
       input:
         input_button4_multi_press_1:
           name: Button 4 - SINGLE click
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button4_multi_press_2:
           name: Button 4 - DOUBLE click
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button4_multi_press_3:
           name: Button 4 - TRIPLE click
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button4_long_press_initial:
           name: Button 4 - HOLD click first action
-          description: ''
           default: []
           selector:
             action: {}
+
         input_button4_long_press:
           name: Button 4 - HOLD click repeat actions
-          description: ''
           default: []
           selector:
             action: {}
+
+        repeat_mode_button_4:
+          name: Button 4 - Long Press Repeat Mode
+          default: fixed
+          selector:
+            select:
+              options:
+                - label: Fixed Count
+                  value: fixed
+                - label: Until Release
+                  value: until_release
+                - label: Until Release (Limited)
+                  value: until_release_limited
+
         hold_delay_button_4:
-          name: Button 4 - HOLD click last actions
-          description: Button hold action delay between repeats.
+          name: Button 4 - HOLD click repeat delay
           default: 500
           selector:
             number:
-              min: 100.0
-              max: 1000.0
+              min: 100
+              max: 1000
               unit_of_measurement: milliseconds
               mode: box
-              step: 10.0
+              step: 10
+
         max_count_button_4:
           name: Max. repeat count BUTTON 4
-          description: Maximum count of repeats.
           default: 20
           selector:
             number:
@@ -341,12 +426,13 @@ blueprint:
               max: 100
               mode: box
               step: 1
+
         input_button4_long_release:
-          name: Button 4 - action to be fired after long press release cycle
-          description: ''
+          name: Button 4 - Action after long press release
           default: []
           selector:
             action: {}
+
 mode: restart
 
 triggers:
@@ -355,323 +441,403 @@ triggers:
     not_from: !input ignored_from_states
     not_to: !input ignored_to_states
     id: button_1_pressed
+
   - trigger: state
     entity_id: !input button_2
     not_from: !input ignored_from_states
     not_to: !input ignored_to_states
     id: button_2_pressed
+
   - trigger: state
     entity_id: !input button_3
     not_from: !input ignored_from_states
     not_to: !input ignored_to_states
     id: button_3_pressed
+
   - trigger: state
     entity_id: !input button_4
     not_from: !input ignored_from_states
     not_to: !input ignored_to_states
     id: button_4_pressed
 
+  - trigger: homeassistant
+    event: start
+    id: homeassistant_start
+
 conditions: []
 
 action:
+  # Capture the event before processing actions.
+  - variables:
+      event_type: >-
+        {{ trigger.to_state.attributes.get('event_type', '')
+           if trigger.platform == 'state'
+           and trigger.to_state is not none
+           else '' }}
+
+  # Ignore state updates without a new event timestamp.
+  - if:
+      - condition: template
+        value_template: >
+          {{ trigger.platform == 'state'
+             and trigger.from_state is not none
+             and trigger.to_state is not none
+             and trigger.from_state.state == trigger.to_state.state }}
+    then:
+      - stop: "No new button event timestamp"
+
+  # Reset stale long-press state on every valid event.
+  # mode: restart stops the previous repeat loop first.
+  - action: input_boolean.turn_off
+    target:
+      entity_id: !input long_press_active
+
   - choose:
+
       # ==========================================================
       # BUTTON 1
       # ==========================================================
+
       - conditions:
-          - condition: state
-            entity_id: !input long_press_active
-            state: "off"
           - condition: trigger
             id: button_1_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'multi_press_1' }}
+            value_template: "{{ event_type == 'multi_press_1' }}"
         sequence: !input input_button1_multi_press_1
 
       - conditions:
-          - condition: state
-            entity_id: !input long_press_active
-            state: "off"
           - condition: trigger
             id: button_1_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'multi_press_2' }}
+            value_template: "{{ event_type == 'multi_press_2' }}"
         sequence: !input input_button1_multi_press_2
 
       - conditions:
-          - condition: state
-            entity_id: !input long_press_active
-            state: "off"
           - condition: trigger
             id: button_1_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'multi_press_3' }}
+            value_template: "{{ event_type == 'multi_press_3' }}"
         sequence: !input input_button1_multi_press_3
 
       - conditions:
           - condition: trigger
             id: button_1_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'long_press' }}
+            value_template: "{{ event_type == 'long_press' }}"
         sequence:
+          - variables:
+              repeat_mode: !input repeat_mode_button_1
+              max_repeats: !input max_count_button_1
+              safety_timeout: !input long_press_safety_timeout
+              press_started: "{{ as_timestamp(now()) }}"
+
           - action: input_boolean.turn_on
             target:
               entity_id: !input long_press_active
+
           - sequence: !input input_button1_long_press_initial
+
           - repeat:
-              count: !input max_count_button_1
+              while:
+                - condition: state
+                  entity_id: !input long_press_active
+                  state: "on"
+                - condition: template
+                  value_template: >
+                    {{
+                      (
+                        repeat_mode == 'fixed'
+                        and repeat.index <= (max_repeats | int)
+                      )
+                      or
+                      (
+                        repeat_mode == 'until_release'
+                        and
+                        (as_timestamp(now()) - (press_started | float))
+                        < (safety_timeout | float)
+                      )
+                      or
+                      (
+                        repeat_mode == 'until_release_limited'
+                        and repeat.index <= (max_repeats | int)
+                        and
+                        (as_timestamp(now()) - (press_started | float))
+                        < (safety_timeout | float)
+                      )
+                    }}
               sequence:
                 - sequence: !input input_button1_long_press
                 - delay:
                     milliseconds: !input hold_delay_button_1
 
+          - action: input_boolean.turn_off
+            target:
+              entity_id: !input long_press_active
+
       - conditions:
           - condition: trigger
             id: button_1_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'long_release' }}
-        sequence: 
-          - action: input_boolean.turn_off
-            target:
-              entity_id: !input long_press_active
-          - sequence: !input input_button1_long_release
+            value_template: "{{ event_type == 'long_release' }}"
+        sequence: !input input_button1_long_release
 
       # ==========================================================
       # BUTTON 2
       # ==========================================================
+
       - conditions:
-          - condition: state
-            entity_id: !input long_press_active
-            state: "off"
           - condition: trigger
             id: button_2_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'multi_press_1' }}
+            value_template: "{{ event_type == 'multi_press_1' }}"
         sequence: !input input_button2_multi_press_1
 
       - conditions:
-          - condition: state
-            entity_id: !input long_press_active
-            state: "off"
           - condition: trigger
             id: button_2_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'multi_press_2' }}
+            value_template: "{{ event_type == 'multi_press_2' }}"
         sequence: !input input_button2_multi_press_2
 
       - conditions:
-          - condition: state
-            entity_id: !input long_press_active
-            state: "off"
           - condition: trigger
             id: button_2_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'multi_press_3' }}
+            value_template: "{{ event_type == 'multi_press_3' }}"
         sequence: !input input_button2_multi_press_3
 
       - conditions:
           - condition: trigger
             id: button_2_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'long_press' }}
+            value_template: "{{ event_type == 'long_press' }}"
         sequence:
+          - variables:
+              repeat_mode: !input repeat_mode_button_2
+              max_repeats: !input max_count_button_2
+              safety_timeout: !input long_press_safety_timeout
+              press_started: "{{ as_timestamp(now()) }}"
+
           - action: input_boolean.turn_on
             target:
               entity_id: !input long_press_active
+
           - sequence: !input input_button2_long_press_initial
+
           - repeat:
-              count: !input max_count_button_2
+              while:
+                - condition: state
+                  entity_id: !input long_press_active
+                  state: "on"
+                - condition: template
+                  value_template: >
+                    {{
+                      (
+                        repeat_mode == 'fixed'
+                        and repeat.index <= (max_repeats | int)
+                      )
+                      or
+                      (
+                        repeat_mode == 'until_release'
+                        and
+                        (as_timestamp(now()) - (press_started | float))
+                        < (safety_timeout | float)
+                      )
+                      or
+                      (
+                        repeat_mode == 'until_release_limited'
+                        and repeat.index <= (max_repeats | int)
+                        and
+                        (as_timestamp(now()) - (press_started | float))
+                        < (safety_timeout | float)
+                      )
+                    }}
               sequence:
                 - sequence: !input input_button2_long_press
                 - delay:
                     milliseconds: !input hold_delay_button_2
 
+          - action: input_boolean.turn_off
+            target:
+              entity_id: !input long_press_active
+
       - conditions:
           - condition: trigger
             id: button_2_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'long_release' }}
-        sequence: 
-          - action: input_boolean.turn_off
-            target:
-              entity_id: !input long_press_active
-          - sequence: !input input_button2_long_release
+            value_template: "{{ event_type == 'long_release' }}"
+        sequence: !input input_button2_long_release
 
       # ==========================================================
       # BUTTON 3
       # ==========================================================
+
       - conditions:
-          - condition: state
-            entity_id: !input long_press_active
-            state: "off"
           - condition: trigger
             id: button_3_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'multi_press_1' }}
+            value_template: "{{ event_type == 'multi_press_1' }}"
         sequence: !input input_button3_multi_press_1
 
       - conditions:
-          - condition: state
-            entity_id: !input long_press_active
-            state: "off"
           - condition: trigger
             id: button_3_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'multi_press_2' }}
+            value_template: "{{ event_type == 'multi_press_2' }}"
         sequence: !input input_button3_multi_press_2
 
       - conditions:
-          - condition: state
-            entity_id: !input long_press_active
-            state: "off"
           - condition: trigger
             id: button_3_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'multi_press_3' }}
+            value_template: "{{ event_type == 'multi_press_3' }}"
         sequence: !input input_button3_multi_press_3
 
       - conditions:
           - condition: trigger
             id: button_3_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'long_press' }}
+            value_template: "{{ event_type == 'long_press' }}"
         sequence:
+          - variables:
+              repeat_mode: !input repeat_mode_button_3
+              max_repeats: !input max_count_button_3
+              safety_timeout: !input long_press_safety_timeout
+              press_started: "{{ as_timestamp(now()) }}"
+
           - action: input_boolean.turn_on
             target:
               entity_id: !input long_press_active
+
           - sequence: !input input_button3_long_press_initial
+
           - repeat:
-              count: !input max_count_button_3
+              while:
+                - condition: state
+                  entity_id: !input long_press_active
+                  state: "on"
+                - condition: template
+                  value_template: >
+                    {{
+                      (
+                        repeat_mode == 'fixed'
+                        and repeat.index <= (max_repeats | int)
+                      )
+                      or
+                      (
+                        repeat_mode == 'until_release'
+                        and
+                        (as_timestamp(now()) - (press_started | float))
+                        < (safety_timeout | float)
+                      )
+                      or
+                      (
+                        repeat_mode == 'until_release_limited'
+                        and repeat.index <= (max_repeats | int)
+                        and
+                        (as_timestamp(now()) - (press_started | float))
+                        < (safety_timeout | float)
+                      )
+                    }}
               sequence:
                 - sequence: !input input_button3_long_press
                 - delay:
                     milliseconds: !input hold_delay_button_3
 
+          - action: input_boolean.turn_off
+            target:
+              entity_id: !input long_press_active
+
       - conditions:
           - condition: trigger
             id: button_3_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'long_release' }}
-        sequence: 
-          - action: input_boolean.turn_off
-            target:
-              entity_id: !input long_press_active
-          - sequence: !input input_button3_long_release
+            value_template: "{{ event_type == 'long_release' }}"
+        sequence: !input input_button3_long_release
 
       # ==========================================================
       # BUTTON 4
       # ==========================================================
+
       - conditions:
-          - condition: state
-            entity_id: !input long_press_active
-            state: "off"
           - condition: trigger
             id: button_4_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'multi_press_1' }}
+            value_template: "{{ event_type == 'multi_press_1' }}"
         sequence: !input input_button4_multi_press_1
 
       - conditions:
-          - condition: state
-            entity_id: !input long_press_active
-            state: "off"
           - condition: trigger
             id: button_4_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'multi_press_2' }}
+            value_template: "{{ event_type == 'multi_press_2' }}"
         sequence: !input input_button4_multi_press_2
 
       - conditions:
-          - condition: state
-            entity_id: !input long_press_active
-            state: "off"
           - condition: trigger
             id: button_4_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'multi_press_3' }}
+            value_template: "{{ event_type == 'multi_press_3' }}"
         sequence: !input input_button4_multi_press_3
 
       - conditions:
           - condition: trigger
             id: button_4_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'long_press' }}
+            value_template: "{{ event_type == 'long_press' }}"
         sequence:
+          - variables:
+              repeat_mode: !input repeat_mode_button_4
+              max_repeats: !input max_count_button_4
+              safety_timeout: !input long_press_safety_timeout
+              press_started: "{{ as_timestamp(now()) }}"
+
           - action: input_boolean.turn_on
             target:
               entity_id: !input long_press_active
+
           - sequence: !input input_button4_long_press_initial
+
           - repeat:
-              count: !input max_count_button_4
+              while:
+                - condition: state
+                  entity_id: !input long_press_active
+                  state: "on"
+                - condition: template
+                  value_template: >
+                    {{
+                      (
+                        repeat_mode == 'fixed'
+                        and repeat.index <= (max_repeats | int)
+                      )
+                      or
+                      (
+                        repeat_mode == 'until_release'
+                        and
+                        (as_timestamp(now()) - (press_started | float))
+                        < (safety_timeout | float)
+                      )
+                      or
+                      (
+                        repeat_mode == 'until_release_limited'
+                        and repeat.index <= (max_repeats | int)
+                        and
+                        (as_timestamp(now()) - (press_started | float))
+                        < (safety_timeout | float)
+                      )
+                    }}
               sequence:
                 - sequence: !input input_button4_long_press
                 - delay:
                     milliseconds: !input hold_delay_button_4
 
+          - action: input_boolean.turn_off
+            target:
+              entity_id: !input long_press_active
+
       - conditions:
           - condition: trigger
             id: button_4_pressed
           - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') == 'long_release' }}
-        sequence: 
-          - action: input_boolean.turn_off
-            target:
-              entity_id: !input long_press_active
-          - sequence: !input input_button4_long_release
-
-      # ==========================================================
-      # RESET LONG PRESS HELPER
-      # ==========================================================
-      - conditions:
-          - condition: state
-            entity_id: !input long_press_active
-            state: "on"
-          - condition: template
-            value_template: >
-              {{ trigger.to_state is not none and
-                 trigger.to_state.attributes.get('event_type') in
-                 ['multi_press_1', 'multi_press_2', 'multi_press_3'] }}
-        sequence:
-          - action: input_boolean.turn_off
-            target:
-              entity_id: !input long_press_active
+            value_template: "{{ event_type == 'long_release' }}"
+        sequence: !input input_button4_long_release
