@@ -77,6 +77,22 @@ blueprint:
         entity:
           domain: input_boolean
           multiple: false
+    ignored_from_states:
+      name: Ignored previous states
+      description: Trigger ignores state changes from these states.
+      default:
+        - unavailable
+        - unknown
+      selector:
+        object: {}
+    ignored_to_states:
+      name: Ignored subsequent states
+      description: Trigger ignores state changes to these states.
+      default:
+        - unavailable
+        - unknown
+      selector:
+        object: {}
     button1_section:
       name: BUTTON 1
       icon: mdi:numeric-1-box-outline
@@ -330,15 +346,23 @@ mode: restart
 triggers:
   - trigger: state
     entity_id: !input button_1
+    not_from: !input ignored_from_states
+    not_to: !input ignored_to_states
     id: button_1_pressed
   - trigger: state
     entity_id: !input button_2
+    not_from: !input ignored_from_states
+    not_to: !input ignored_to_states
     id: button_2_pressed
   - trigger: state
     entity_id: !input button_3
+    not_from: !input ignored_from_states
+    not_to: !input ignored_to_states
     id: button_3_pressed
   - trigger: state
     entity_id: !input button_4
+    not_from: !input ignored_from_states
+    not_to: !input ignored_to_states
     id: button_4_pressed
 
 conditions: []
