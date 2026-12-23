@@ -369,377 +369,287 @@ conditions: []
 
 action:
   - choose:
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: state
-                entity_id: !input long_press_active
-                state: "off"
-              - condition: trigger
-                id:
-                  - button_1_pressed
-              - condition: state
-                entity_id: !input button_1
-                attribute: event_type
-                state: multi_press_1
+      # ==========================================================
+      # BUTTON 1
+      # ==========================================================
+      - conditions:
+          - condition: state
+            entity_id: !input long_press_active
+            state: "off"
+          - condition: trigger
+            id: button_1_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'multi_press_1' }}
         sequence: !input input_button1_multi_press_1
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: state
-                entity_id: !input long_press_active
-                state: "off"
-              - condition: trigger
-                id:
-                  - button_1_pressed
-              - condition: state
-                entity_id: !input button_1
-                attribute: event_type
-                state: multi_press_2
+
+      - conditions:
+          - condition: state
+            entity_id: !input long_press_active
+            state: "off"
+          - condition: trigger
+            id: button_1_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'multi_press_2' }}
         sequence: !input input_button1_multi_press_2
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: state
-                entity_id: !input long_press_active
-                state: "off"
-              - condition: trigger
-                id:
-                  - button_1_pressed
-              - condition: state
-                entity_id: !input button_1
-                attribute: event_type
-                state: multi_press_3
+
+      - conditions:
+          - condition: state
+            entity_id: !input long_press_active
+            state: "off"
+          - condition: trigger
+            id: button_1_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'multi_press_3' }}
         sequence: !input input_button1_multi_press_3
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: trigger
-                id:
-                  - button_1_pressed
-              - condition: state
-                entity_id: !input button_1
-                attribute: event_type
-                state: long_press
+
+      - conditions:
+          - condition: trigger
+            id: button_1_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'long_press' }}
         sequence:
-          - service: input_boolean.turn_on
+          - action: input_boolean.turn_on
             target:
               entity_id: !input long_press_active
           - sequence: !input input_button1_long_press_initial
           - repeat:
-              sequence: 
+              count: !input max_count_button_1
+              sequence:
                 - sequence: !input input_button1_long_press
                 - delay:
-                    hours: 0
-                    minutes: 0
-                    seconds: 0
                     milliseconds: !input hold_delay_button_1
-              count: !input max_count_button_1
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: trigger
-                id:
-                  - button_1_pressed
-              - condition: state
-                entity_id: !input button_1
-                attribute: event_type
-                state: long_release
+
+      - conditions:
+          - condition: trigger
+            id: button_1_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'long_release' }}
         sequence: !input input_button1_long_release
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: state
-                entity_id: !input long_press_active
-                state: "off"
-              - condition: trigger
-                id:
-                  - button_2_pressed
-              - condition: state
-                entity_id: !input button_2
-                attribute: event_type
-                state: multi_press_1
+
+      # ==========================================================
+      # BUTTON 2
+      # ==========================================================
+      - conditions:
+          - condition: state
+            entity_id: !input long_press_active
+            state: "off"
+          - condition: trigger
+            id: button_2_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'multi_press_1' }}
         sequence: !input input_button2_multi_press_1
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: state
-                entity_id: !input long_press_active
-                state: "off"
-              - condition: trigger
-                id:
-                  - button_2_pressed
-              - condition: state
-                entity_id: !input button_2
-                attribute: event_type
-                state: multi_press_2
+
+      - conditions:
+          - condition: state
+            entity_id: !input long_press_active
+            state: "off"
+          - condition: trigger
+            id: button_2_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'multi_press_2' }}
         sequence: !input input_button2_multi_press_2
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: state
-                entity_id: !input long_press_active
-                state: "off"
-              - condition: trigger
-                id:
-                  - button_2_pressed
-              - condition: state
-                entity_id: !input button_2
-                attribute: event_type
-                state: multi_press_3
+
+      - conditions:
+          - condition: state
+            entity_id: !input long_press_active
+            state: "off"
+          - condition: trigger
+            id: button_2_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'multi_press_3' }}
         sequence: !input input_button2_multi_press_3
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: trigger
-                id:
-                  - button_2_pressed
-              - condition: state
-                entity_id: !input button_2
-                attribute: event_type
-                state: long_press
+
+      - conditions:
+          - condition: trigger
+            id: button_2_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'long_press' }}
         sequence:
-          - service: input_boolean.turn_on
+          - action: input_boolean.turn_on
             target:
               entity_id: !input long_press_active
           - sequence: !input input_button2_long_press_initial
           - repeat:
+              count: !input max_count_button_2
               sequence:
                 - sequence: !input input_button2_long_press
                 - delay:
-                    hours: 0
-                    minutes: 0
-                    seconds: 0
                     milliseconds: !input hold_delay_button_2
-              count: !input max_count_button_2
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: trigger
-                id:
-                  - button_2_pressed
-              - condition: state
-                entity_id: !input button_2
-                attribute: event_type
-                state: long_release
+
+      - conditions:
+          - condition: trigger
+            id: button_2_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'long_release' }}
         sequence: !input input_button2_long_release
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: state
-                entity_id: !input long_press_active
-                state: "off"
-              - condition: trigger
-                id:
-                  - button_3_pressed
-              - condition: state
-                entity_id: !input button_3
-                attribute: event_type
-                state: multi_press_1
+
+      # ==========================================================
+      # BUTTON 3
+      # ==========================================================
+      - conditions:
+          - condition: state
+            entity_id: !input long_press_active
+            state: "off"
+          - condition: trigger
+            id: button_3_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'multi_press_1' }}
         sequence: !input input_button3_multi_press_1
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: state
-                entity_id: !input long_press_active
-                state: "off"
-              - condition: trigger
-                id:
-                  - button_3_pressed
-              - condition: state
-                entity_id: !input button_3
-                attribute: event_type
-                state: multi_press_2
+
+      - conditions:
+          - condition: state
+            entity_id: !input long_press_active
+            state: "off"
+          - condition: trigger
+            id: button_3_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'multi_press_2' }}
         sequence: !input input_button3_multi_press_2
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: state
-                entity_id: !input long_press_active
-                state: "off"
-              - condition: trigger
-                id:
-                  - button_3_pressed
-              - condition: state
-                entity_id: !input button_3
-                attribute: event_type
-                state: multi_press_3
+
+      - conditions:
+          - condition: state
+            entity_id: !input long_press_active
+            state: "off"
+          - condition: trigger
+            id: button_3_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'multi_press_3' }}
         sequence: !input input_button3_multi_press_3
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: trigger
-                id:
-                  - button_3_pressed
-              - condition: state
-                entity_id: !input button_3
-                attribute: event_type
-                state: long_press
+
+      - conditions:
+          - condition: trigger
+            id: button_3_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'long_press' }}
         sequence:
-          - service: input_boolean.turn_on
+          - action: input_boolean.turn_on
             target:
               entity_id: !input long_press_active
           - sequence: !input input_button3_long_press_initial
           - repeat:
+              count: !input max_count_button_3
               sequence:
                 - sequence: !input input_button3_long_press
                 - delay:
-                    hours: 0
-                    minutes: 0
-                    seconds: 0
                     milliseconds: !input hold_delay_button_3
-              count: !input max_count_button_3
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: trigger
-                id:
-                  - button_3_pressed
-              - condition: state
-                entity_id: !input button_3
-                attribute: event_type
-                state: long_release
+
+      - conditions:
+          - condition: trigger
+            id: button_3_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'long_release' }}
         sequence: !input input_button3_long_release
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: state
-                entity_id: !input long_press_active
-                state: "off"
-              - condition: trigger
-                id:
-                  - button_4_pressed
-              - condition: state
-                entity_id: !input button_4
-                attribute: event_type
-                state: multi_press_1
+
+      # ==========================================================
+      # BUTTON 4
+      # ==========================================================
+      - conditions:
+          - condition: state
+            entity_id: !input long_press_active
+            state: "off"
+          - condition: trigger
+            id: button_4_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'multi_press_1' }}
         sequence: !input input_button4_multi_press_1
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: state
-                entity_id: !input long_press_active
-                state: "off"
-              - condition: trigger
-                id:
-                  - button_4_pressed
-              - condition: state
-                entity_id: !input button_4
-                attribute: event_type
-                state: multi_press_2
+
+      - conditions:
+          - condition: state
+            entity_id: !input long_press_active
+            state: "off"
+          - condition: trigger
+            id: button_4_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'multi_press_2' }}
         sequence: !input input_button4_multi_press_2
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: state
-                entity_id: !input long_press_active
-                state: "off"
-              - condition: trigger
-                id:
-                  - button_4_pressed
-              - condition: state
-                entity_id: !input button_4
-                attribute: event_type
-                state: multi_press_3
+
+      - conditions:
+          - condition: state
+            entity_id: !input long_press_active
+            state: "off"
+          - condition: trigger
+            id: button_4_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'multi_press_3' }}
         sequence: !input input_button4_multi_press_3
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: trigger
-                id:
-                  - button_4_pressed
-              - condition: state
-                entity_id: !input button_4
-                attribute: event_type
-                state: long_press
+
+      - conditions:
+          - condition: trigger
+            id: button_4_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'long_press' }}
         sequence:
-          - service: input_boolean.turn_on
+          - action: input_boolean.turn_on
             target:
               entity_id: !input long_press_active
           - sequence: !input input_button4_long_press_initial
           - repeat:
+              count: !input max_count_button_4
               sequence:
                 - sequence: !input input_button4_long_press
                 - delay:
-                    hours: 0
-                    minutes: 0
-                    seconds: 0
                     milliseconds: !input hold_delay_button_4
-              count: !input max_count_button_4
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: trigger
-                id:
-                  - button_4_pressed
-              - condition: state
-                entity_id: !input button_4
-                attribute: event_type
-                state: long_release
+
+      - conditions:
+          - condition: trigger
+            id: button_4_pressed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') == 'long_release' }}
         sequence: !input input_button4_long_release
-      - conditions: 
-          - condition: and
-            conditions:
-              - condition: state
-                entity_id: !input long_press_active
-                state: "on"
-              - condition: trigger
-                id:
-                  - button_1_pressed
-                  - button_2_pressed
-                  - button_3_pressed
-                  - button_4_pressed
-              - condition: or
-                conditions:
-                  - condition: state
-                    entity_id: !input button_1
-                    attribute: event_type
-                    state: multi_press_1
-                  - condition: state
-                    entity_id: !input button_1
-                    attribute: event_type
-                    state: multi_press_2
-                  - condition: state
-                    entity_id: !input button_1
-                    attribute: event_type
-                    state: multi_press_3
-                  - condition: state
-                    entity_id: !input button_2
-                    attribute: event_type
-                    state: multi_press_1
-                  - condition: state
-                    entity_id: !input button_2
-                    attribute: event_type
-                    state: multi_press_2
-                  - condition: state
-                    entity_id: !input button_2
-                    attribute: event_type
-                    state: multi_press_3
-                  - condition: state
-                    entity_id: !input button_3
-                    attribute: event_type
-                    state: multi_press_1
-                  - condition: state
-                    entity_id: !input button_3
-                    attribute: event_type
-                    state: multi_press_2
-                  - condition: state
-                    entity_id: !input button_3
-                    attribute: event_type
-                    state: multi_press_3
-                  - condition: state
-                    entity_id: !input button_4
-                    attribute: event_type
-                    state: multi_press_1
-                  - condition: state
-                    entity_id: !input button_4
-                    attribute: event_type
-                    state: multi_press_2
-                  - condition: state
-                    entity_id: !input button_4
-                    attribute: event_type
-                    state: multi_press_3
-        sequence:
-        - service: input_boolean.turn_off
-          target:
+
+      # ==========================================================
+      # RESET LONG PRESS HELPER
+      # ==========================================================
+      - conditions:
+          - condition: state
             entity_id: !input long_press_active
+            state: "on"
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and
+                 trigger.to_state.attributes.get('event_type') in
+                 ['multi_press_1', 'multi_press_2', 'multi_press_3'] }}
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: !input long_press_active
