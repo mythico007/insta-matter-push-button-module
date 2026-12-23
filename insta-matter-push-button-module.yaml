@@ -16,6 +16,12 @@ blueprint:
     ### Support\n\n
     Version 1.0\n
     Release notes: initial version\n\n
+    Version 1.1\n
+    Release notes: Added configurable filters for previous and subsequent states to prevent unintended button actions during Matter device reconnections or server restarts.\n\n
+    Version 1.2\n
+    Release notes: Improved button handling by evaluating event_type directly from the triggering state change instead of the current entity state.\n\n
+    Version 1.3\n
+    Release notes: Fixed long-press state handling by resetting the long_press_active helper when a button is released.\n\n
     Source: https://github.com/mythico007/insta-matter-push-button-module/blob/main/insta-matter-push-button-module.yaml"
   domain: automation
   author: mythico
@@ -434,7 +440,11 @@ action:
             value_template: >
               {{ trigger.to_state is not none and
                  trigger.to_state.attributes.get('event_type') == 'long_release' }}
-        sequence: !input input_button1_long_release
+        sequence: 
+          - action: input_boolean.turn_off
+            target:
+              entity_id: !input long_press_active
+          - sequence: !input input_button1_long_release
 
       # ==========================================================
       # BUTTON 2
@@ -501,7 +511,11 @@ action:
             value_template: >
               {{ trigger.to_state is not none and
                  trigger.to_state.attributes.get('event_type') == 'long_release' }}
-        sequence: !input input_button2_long_release
+        sequence: 
+          - action: input_boolean.turn_off
+            target:
+              entity_id: !input long_press_active
+          - sequence: !input input_button2_long_release
 
       # ==========================================================
       # BUTTON 3
@@ -568,7 +582,11 @@ action:
             value_template: >
               {{ trigger.to_state is not none and
                  trigger.to_state.attributes.get('event_type') == 'long_release' }}
-        sequence: !input input_button3_long_release
+        sequence: 
+          - action: input_boolean.turn_off
+            target:
+              entity_id: !input long_press_active
+          - sequence: !input input_button3_long_release
 
       # ==========================================================
       # BUTTON 4
@@ -635,7 +653,11 @@ action:
             value_template: >
               {{ trigger.to_state is not none and
                  trigger.to_state.attributes.get('event_type') == 'long_release' }}
-        sequence: !input input_button4_long_release
+        sequence: 
+          - action: input_boolean.turn_off
+            target:
+              entity_id: !input long_press_active
+          - sequence: !input input_button4_long_release
 
       # ==========================================================
       # RESET LONG PRESS HELPER
